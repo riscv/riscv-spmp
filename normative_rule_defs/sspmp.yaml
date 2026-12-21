@@ -144,6 +144,8 @@ normative_rule_definitions:
     tags: ["norm:mpmpdeleg_no_delegation_disables"]
   - name: mpmpdeleg_locked_pmp_constraint
     tags: ["norm:mpmpdeleg_locked_pmp_constraint"]
+  - name: mpmpdeleg_locked_spmp_smepmp_constraint
+    tags: ["norm:mpmpdeleg_locked_spmp_smepmp_constraint"]
 
   ##############################################
   # Smpmpdeleg Section: M-mode Access

@@ -59,7 +59,8 @@ Its lower 8 bits are an alias for the 8-bit field in the corresponding M-mode PM
 . M-mode software can dynamically adjust the allocation between PMP and SPMP by writing to the `mpmpdeleg` CSR.
 . [#norm:mpmpdeleg_locked_pmp_constraint]#The `pmpnum` value cannot be set to an index that is less than or equal to that of any locked PMP entry.
 For example, if `PMP[7]` is locked, any attempt to write a value less than 8 to `pmpnum` is ignored, and the field retains its prior value.#
-. The `pmpnum` value can be set to override locked SPMP entries. For example, if `SPMP[0]` is locked, M-mode software can still increment `pmpnum`.
+. Unless restricted by `Smepmp` as specified below, `mpmpdeleg.pmpnum` can be increased such that locked SPMP entries become PMP entries.
+. [#norm:mpmpdeleg_locked_spmp_smepmp_constraint]#When the `Smepmp` extension is implemented, `mseccfg.MML` is set, and `mseccfg.RLB` is clear, a write to `mpmpdeleg.pmpnum` that would cause one or more locked SPMP entries to become PMP entries is ignored, and `mpmpdeleg.pmpnum` retains its previous value.#
 . As `pmpnum` is reconfigured, SPMP entries with the largest indices change.
 Raising `pmpnum` from N to N+2 truncates SPMP and spmpen ranges from `SPMP[0..63-N]`, `spmpen[0..63-N]` to `SPMP[0..61-N]`, `spmpen[0..61-N]`.
 Conversely, reducing `pmpnum` from N+2 to N expands SPMP and spmpen ranges from `SPMP[0..61-N]`, `spmpen[0..61-N]` to `SPMP[0..63-N]`, `spmpen[0..63-N]`.
@@ -68,6 +69,10 @@ Conversely, reducing `pmpnum` from N+2 to N expands SPMP and spmpen ranges from 
 ====
 Changing `pmpnum` at runtime carries the side effect of inheriting configuration values from previous PMP or SPMP roles.
 Consequently, before writing a new value to `pmpnum`, M-mode software should initialize the affected configuration registers to a value suitable for their new role.
+
+The `Smepmp` restriction prevents the introduction of new executable M-mode-only or locked Shared-Region PMP rules through the reconfiguration of delegated entries.
+This is consistent with the restrictions imposed by `Smepmp`.
+When `mseccfg.MML` is set and `mseccfg.RLB` is clear, M-mode software can clear `spmpcfg[i].L` of the affected SPMP entries through `miselect` before reclaiming them.
 ====
 
 
